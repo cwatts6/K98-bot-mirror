@@ -122,6 +122,14 @@ def test_registry_matches_delivered_protocol_and_is_not_target_metadata():
     )
 
     for transition in update.reviewed_transitions():
+        if transition["id"] in {"prekvk_pilot_route_v1", "prekvk_restore_route_v1"}:
+            side = (
+                "after_sha256" if transition["id"] == "prekvk_pilot_route_v1" else "before_sha256"
+            )
+            for member in transition["members"]:
+                raw = (root / member["path"]).read_bytes().replace(b"\r\n", b"\n")
+                assert update.sha256(raw) == member[side], member["path"]
+            continue
         if transition["id"] == update.P02_CATALOG_TRANSITION:
             assert {m["path"] for m in transition["members"]} == update.P02_CATALOG_PATHS
             for member in transition["members"]:

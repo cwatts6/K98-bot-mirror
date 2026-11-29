@@ -11,7 +11,7 @@ from scripts import prepare_k98_update as updater
 
 def test_historical_62_transitions_remain_immutable():
     entries = updater.reviewed_transitions()
-    assert len(entries) == 95
+    assert len(entries) == 97
     assert hashlib.sha256(json.dumps(entries[:62], sort_keys=True).encode()).hexdigest() == (
         "4b36fd4a0996b43ebe5e81303b5813ee54f5e0499d9097a487d8273c783648c9"
     )
@@ -80,7 +80,9 @@ def test_registry_correction_is_fixed_and_count_bounded(monkeypatch, damage):
         Path(updater.__file__).with_name("k98_update_transitions.json").read_bytes()
     )
     if damage == "wrong_member":
-        registry["transitions"][-1]["members"][0]["path"] = "services/recovery_report.py"
+        next(t for t in registry["transitions"] if t["id"] == "p013_health_archive_v1")["members"][
+            0
+        ]["path"] = "services/recovery_report.py"
     else:
         registry["transitions"].append(registry["transitions"][-1])
     monkeypatch.setattr(Path, "read_bytes", lambda _: json.dumps(registry).encode())

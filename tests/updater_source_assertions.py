@@ -680,6 +680,10 @@ def before_p016_hash(root, path):
 
 def before_p015_hash(root, path):
     actual = before_p016_hash(root, path)
+    if path == "upload_routes/prekvk_route.py" and actual == (
+        "f465588d0bd0318d13874638101067ec80e3f7c61c7a19baddd673aaa0f0c608"
+    ):
+        return "c3c855f52027debe952c4cb849b3e979c3472e1722cd87be239f68ed24c79ce5"
     if path not in prepare_k98_update.P015_CALENDAR_PATHS:
         return actual
     successor = next(

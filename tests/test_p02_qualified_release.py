@@ -85,7 +85,7 @@ def blobs():
 
 def test_all_91_historical_families_unchanged():
     items = updater.reviewed_transitions()
-    assert len(items) == 95
+    assert len(items) == 97
     assert hashlib.sha256(json.dumps(items[:91], sort_keys=True).encode()).hexdigest() == (
         "ca56fa94f3921b714a07a63e94fc10c051f3869b1fdca8f962e7c051740ed92c"
     )
@@ -135,7 +135,11 @@ def test_qualified_family_builds_complete_packet(tmp_path, monkeypatch, bot):  #
 
     monkeypatch.setattr(previous, "assert_complete_repair_packet", qualified)
     complete_packet(tmp_path, monkeypatch, bot)
-    assert original()[-4]["id"] == updater.P02_QUALIFIED_TRANSITION
-    assert original()[-3]["id"] == updater.P02_ADMISSION_TRANSITION
-    assert original()[-2]["id"] == updater.P02_VERIFICATION_TRANSITION
-    assert original()[-1]["id"] == updater.P02_CATALOG_TRANSITION
+    assert [entry["id"] for entry in original()[-6:]] == [
+        updater.P02_QUALIFIED_TRANSITION,
+        updater.P02_ADMISSION_TRANSITION,
+        updater.P02_VERIFICATION_TRANSITION,
+        updater.P02_CATALOG_TRANSITION,
+        "prekvk_pilot_route_v1",
+        "prekvk_restore_route_v1",
+    ]

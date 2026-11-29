@@ -59,7 +59,7 @@ def bound_pair(monkeypatch):
 
 def test_all_89_historical_entries_preserved_and_current_family_exact():
     entries = update.reviewed_transitions()
-    assert len(entries) == 95
+    assert len(entries) == 97
     assert hashlib.sha256(encode(dict(version=1, transitions=entries[:89]))).hexdigest() == (
         "2dc508adfe1410609124eedeec41fb9c21855ab62e8d53e99f128eca45c04135"
     )
@@ -180,7 +180,7 @@ def test_partial_mixed_or_unbound_adoption_refuses(bound_pair, damage):
 )
 def test_registry_refuses_expansion_or_drift(monkeypatch, damage):
     value = json.loads((ROOT / "scripts/k98_update_transitions.json").read_bytes())
-    current = value["transitions"][-1]
+    current = next(t for t in value["transitions"] if t["id"] == update.P02_CATALOG_TRANSITION)
     if damage == "91-entries":
         value["transitions"].append(deepcopy(current))
     elif damage == "81-members":
@@ -223,7 +223,7 @@ def test_registry_newline_forms_fit_unchanged_byte_cap(monkeypatch, newline):
         "read_bytes",
         lambda p: raw if p.name == "k98_update_transitions.json" else original(p),
     )
-    assert len(update.reviewed_transitions()) == 95
+    assert len(update.reviewed_transitions()) == 97
 
 
 def test_source_plan_binds_both_fixes_and_document_archive_without_new_runtime_pin(bound_pair):

@@ -1339,48 +1339,57 @@ def reviewed_transitions():
     value = json.loads(raw)
     if set(value) != {"version", "transitions"} or value["version"] != 1:
         raise ValueError("Unsupported installed transition registry.")
+    # Authenticate the complete ordered pilot and restoration rules. Keep the legacy
+    # parser and its original count, family and path limits for the historical prefix.
+    history = value["transitions"]
+    pilot_rules = []
+    if isinstance(history, list) and len(history) > 95:
+        pilot_rules = history[95:]
+        encoded = json.dumps(pilot_rules, sort_keys=True, separators=(",", ":")).encode()
+        if len(pilot_rules) != 2 or sha256(encoded) != (
+            "c8e21d9ce5707205f2bfdc22d2eb2c0359c7d0452852daa6b7521abd494e7476"
+        ):
+            raise ValueError("Bounded installed transitions required.")
+        history = history[:95]
     if (
-        not isinstance(value["transitions"], list)
-        or len(value["transitions"]) > 95
+        not isinstance(history, list)
+        or len(history) > 95
         or (
-            len(value["transitions"]) == 95
+            len(history) == 95
             and not all(
-                any(isinstance(t, dict) and t.get("id") == required for t in value["transitions"])
+                any(isinstance(t, dict) and t.get("id") == required for t in history)
                 for required in (P02_VERIFICATION_TRANSITION, P02_CATALOG_TRANSITION)
             )
         )
         or (
-            len(value["transitions"]) == 94
+            len(history) == 94
             and not any(
-                isinstance(t, dict) and t.get("id") == P02_VERIFICATION_TRANSITION
-                for t in value["transitions"]
+                isinstance(t, dict) and t.get("id") == P02_VERIFICATION_TRANSITION for t in history
             )
         )
         or (
-            len(value["transitions"]) == 93
+            len(history) == 93
             and not any(
-                isinstance(t, dict) and t.get("id") == P02_ADMISSION_TRANSITION
-                for t in value["transitions"]
+                isinstance(t, dict) and t.get("id") == P02_ADMISSION_TRANSITION for t in history
             )
         )
         or (
-            len(value["transitions"]) == 92
+            len(history) == 92
             and not any(
-                isinstance(t, dict) and t.get("id") == P02_QUALIFIED_TRANSITION
-                for t in value["transitions"]
+                isinstance(t, dict) and t.get("id") == P02_QUALIFIED_TRANSITION for t in history
             )
         )
         or (
-            len(value["transitions"]) == 91
+            len(history) == 91
             and not any(
                 isinstance(t, dict) and t.get("id") == "p02_maintenance_compatibility_v1"
-                for t in value["transitions"]
+                for t in history
             )
         )
     ):
         raise ValueError("Bounded installed transitions required.")
     identities = set()
-    for item in value["transitions"]:
+    for item in history:
         if set(item) != {"id", "members"} or not re.fullmatch(r"[a-z0-9_]{1,80}", item["id"]):
             raise ValueError("Exact installed transition required.")
         # These larger reviewed families are indivisible; other bounds remain 16.
@@ -2050,7 +2059,14 @@ def reviewed_transitions():
             raise ValueError("Complete fixed probe busy recovery transition required.")
         if item["id"] in REQUEST_SETTLEMENT_TRANSITIONS and paths != REQUEST_SETTLEMENT_PATHS:
             raise ValueError("Complete fixed request-settlement transition required.")
-    return value["transitions"]
+    if pilot_rules:
+        historical = json.dumps(history, sort_keys=True, separators=(",", ":"))
+        if (
+            sha256(historical.encode())
+            != "02bd8961535125b76bcfe1f310b4ba04a7f8b272060df255a0f4089aa5e9345a"
+        ):
+            raise ValueError("Pre-KVK rules require the exact reviewed predecessor registry.")
+    return history + pilot_rules
 
 
 def transition_paths():

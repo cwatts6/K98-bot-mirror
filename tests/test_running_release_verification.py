@@ -59,7 +59,8 @@ def test_source_successor_is_exact_indivisible_and_preserves_historical_registry
         hashlib.sha256(json.dumps(transitions[:94], sort_keys=True).encode()).hexdigest()
         == "e2a68465696d60ebb6207fcb4c627f4314be99294aa9b591f4624544b798733d"
     )
-    family = transitions[-1]
+    # The catalog entry immediately follows the independently pinned 94-entry prefix.
+    family = transitions[94]
     assert family["id"] == updater.P02_CATALOG_TRANSITION
     assert {m["path"] for m in family["members"]} == updater.P02_CATALOG_PATHS
     raw = {
