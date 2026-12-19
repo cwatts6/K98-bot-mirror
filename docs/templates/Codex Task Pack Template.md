@@ -137,7 +137,7 @@ For an unapproved task, bring the owner the scope, design and plan for decision.
 7. Execute or confirm the selected security outcome against the final change. For a Changes review,
    verify the intended base/head and `Deep: Off`; for a skip, record the precise evidence-based reason.
 
-For an approved DEV task, complete the ordinary deploy, diagnose, correct, restart and retest loop within the enrolled profile. Link original failures and any continuation.
+For an approved DEV task, complete the ordinary deploy, diagnose, correct, restart and retest loop within the enrolled profile. Link original failures and any continuation. Apply the [recovery and corrected-test rule](../reference/K98%20Bot%20-%20Coding%20Execution%20Guidelines.md#uncertain-outcomes-recovery-and-corrected-tests): reconcile the original uncertain attempt read-only under valid authority, never replay a write, and continue only proven outstanding effects under applicable bounded recovery authority. A settled ordinary failure can lead to a reviewed corrected candidate and a new test within commissioned scope; a spent supervised approval remains spent.
 
 ## 9. Audit Requirements
 
@@ -286,10 +286,10 @@ Copy one record per meaningful attempt. Use a short entry for a documentation-on
 
 | Field | Record |
 |---|---|
-| Requirement and attempt | Task, case, attempt ID, parent/retry ID, UTC start/end, owner and status (passed, failed, held, skipped or untested). |
-| Source and environment | Bot base/head and delivered package hash, SQL commit and installed ledger/objects, policy and dependency versions, actual actor and DEV target. |
+| Requirement and attempt | Task, case, original attempt ID, linked continuation or new corrected-test ID, UTC start/end, owner and status (passed, failed, held, skipped, unknown or untested). A new ID does not authorise repeating an uncertain effect. |
+| Source and environment | Bot base/head and delivered package hash, SQL commit and installed ledger/objects, policy and dependency versions, actual caller/executor/independent reader and DEV target. |
 | Expected and observed | Fixture digest, expected outcome, actual independent readback, file/SQL/provider effects, drain or timeout, and original receipt reference/hash. |
-| Recovery and decision | Commit or unknown-outcome disposition, retained owner, continuation, retest, limits, deferred owner/trigger and scoped acceptance. |
+| Recovery and decision | Completed, outstanding and unknown effects; physical worker/claim and settlement owner; authorised read-only route and evidence destination; applicable bounded recovery authority, limits and expiry; precise remaining step or hold; separately admitted corrected test and scoped acceptance. Preserve original failures and spent-approval disposition. |
 | Source delivery | Mirror and private PRs, bases/heads, file equivalence, CI and reviews, private PR opened and merge-ready states. |
 | Private merge | Independent decision, authorising owner, exact head and resulting SHA, pre-merge mirror inventory/custody, post-scrub dispositions and continuation links. |
 | Production | Separate human decision, exact private release and SQL pairing, deployment order, rollback/restore/roll-forward, operator, deployment receipt and observed production outcome. |

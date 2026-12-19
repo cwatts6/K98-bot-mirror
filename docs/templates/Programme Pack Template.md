@@ -162,6 +162,20 @@ Include programme-specific constraints such as:
 
 ## 10. Programme Phases
 
+Programme or one-pass approval does not automatically admit every phase. For each
+active phase, link its current task, permitted effects, last verified checkpoint
+and original attempt, independent evidence route, settlement owner and remaining
+recovery authority. Keep proposed phases and spent approvals explicit.
+
+Use the [recovery and corrected-test rule](../reference/K98%20Bot%20-%20Coding%20Execution%20Guidelines.md#uncertain-outcomes-recovery-and-corrected-tests)
+for each phase. An uncertain effect is reconciled read-only under valid authority;
+only a proven outstanding effect may continue under applicable bounded recovery
+authority. Never replay a write or use a new phase/attempt to bypass an unresolved
+outcome. A settled ordinary failure may lead to a reviewed corrected candidate and
+a new test within that phase's commissioned scope. A spent supervised approval
+remains spent. Keep detailed attempt evidence in the linked task rather than
+copying a second mutable ledger into this programme pack.
+
 ### Phase 1 — Audit and Design Only
 
 Status: proposed.

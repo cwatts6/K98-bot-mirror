@@ -90,7 +90,38 @@ approved implementation.
 
 For unapproved work, review scope, architecture, risks and the implementation plan. Obtain the owner's decision before implementation. For an approved task, identify the exact profiles, actors, targets and effects that cover it. Approval for an explicit one-pass task includes its ordinary in-scope validation and corrections.
 
-Within a commissioned DEV profile, build, deploy to DEV, test, inspect failures, correct, restart and retest unattended. Preserve failed attempts and reconcile unknown outcomes before retry. Pause when the work needs a different scope or security boundary, an unsafe destructive operation, an unresolved decision or production action. The commissioning owner controls first startup and new capabilities.
+Within a commissioned DEV profile, build, deploy to DEV, test, inspect failures, correct, restart and retest unattended. Preserve failed attempts and follow the recovery rule below. Pause when the work needs a different scope or security boundary, an unsafe destructive operation, an unresolved decision or production action. The commissioning owner controls first startup and new capabilities.
+
+#### Uncertain outcomes, recovery and corrected tests
+
+A timeout, missing acknowledgement, failed assertion or attempted rollback does not
+prove that an effect did not occur. Preserve the original attempt, its inputs and
+intent, physical worker ownership and all receipts. Use only authorised read-only
+reconciliation against that attempt. Do not resubmit a write, issue a new attempt
+ID to repeat it, or start a second worker to discover the first result.
+
+If independent evidence proves completion, record completion without repeating the
+effect. If it proves partial completion, continue only the specifically proven
+outstanding effect under applicable bounded recovery authority. That authority may
+already be commissioned; otherwise obtain the responsible owner's decision. If the
+effect or worker remains uncertain, hold the affected operation.
+
+Once the earlier attempt is settled and the task still authorises it, a reviewed
+corrected candidate may undergo a new test without another routine approval. A
+deliberately separate acceptance submission must have its own admitted case/attempt
+identity and permitted effect budget; it is not recovery by replay.
+
+For supervised commissioning or recovery, refusal, cancellation, expiry, timeout
+or a lost acknowledgement spends that attempt's approval. Settlement does not
+revive it. Bind any further effect to fresh applicable authority or an already
+commissioned bounded recovery operation whose conditions hold. Never replay a write.
+
+At start or resume, record the original task/attempt, actual caller, executor and
+independent reader, source and installed versions, last confirmed effect, unsettled
+worker or claim, remaining authority, evidence destination and settlement owner.
+A read-only records refresh does not authorise a live probe. Preserve the original
+failure even when a later correction passes; reporting failure does not justify
+repeating a completed business effect.
 
 ### 3.3 No Line-Only Edits Mindset
 
@@ -434,7 +465,7 @@ If the user has not asked for code yet, stop at plan approval rather than guessi
 
 ## 20. Operational access preflight
 
-Before proposing commands, state machine, shell, actual identity/elevation, exact paths, operation and evidence prerequisites. Inspect installed restrictions; do not infer custody from Git cleanliness or an administrator account name. Use reviewed executable paths and validate PowerShell 5.1 examples. Diagnose before retrying or broadening access.
+Before proposing commands, state machine, shell, actual identity/elevation, exact paths, operation and evidence prerequisites. Inspect installed restrictions; do not infer custody from Git cleanliness or an administrator account name. Use reviewed executable paths and validate PowerShell 5.1 examples. Diagnose before changing access. For an uncertain operation, apply [Uncertain outcomes, recovery and corrected tests](#uncertain-outcomes-recovery-and-corrected-tests); neither reconciliation nor a records refresh broadens access or authorises a live probe.
 
 The [Windows ownership and access contract](Windows%20ownership%20and%20access%20contract.md)
 is required reading for this work and defines the operation matrix and validation details.
